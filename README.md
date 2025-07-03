@@ -1,6 +1,6 @@
 # Neureka
 
-Eureka client library written in Go for `Blockman Forge` game
+Client library written in Go for eureka-server.
 
 ## Object Definitions
 
@@ -62,3 +62,7 @@ Use the built-in startup method `Start()` to handle:
 1. Prepare and populate `EurekaClientConfig`
 2. Call `Start()` for single Eureka service instance
 3. Or call `StartBatch()` if dealing with multiple services
+
+### License
+
+This project is licensed under [MIT](./LICENSE)
