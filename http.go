@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// httpRoundtrip http传输通信配置
+// httpRoundtrip configures the HTTP transport.
 var httpRoundtrip = &http.Transport{
 	TLSClientConfig: &tls.Config{
 		InsecureSkipVerify: true,
@@ -26,21 +26,21 @@ var httpRoundtrip = &http.Transport{
 	TLSHandshakeTimeout: 2 * time.Second,
 }
 
-// HttpGet http Get 请求
+// HttpGet sends an HTTP GET request.
 func HttpGet(ul string, header http.Header, params url.Values, tmout int64) (*http.Response, error) {
-	// 参数处理
+	// Process the parameters.
 	query := ""
 	if params != nil {
 		query += "?" + params.Encode()
 	}
 
-	// 实例化请求配置
+	// Initialize the request configuration.
 	request, err := http.NewRequest("GET", ul+query, nil)
 	if err != nil {
 		return nil, err
 	}
 
-	//请求头处理
+	// Process the request headers.
 	if header != nil {
 		request.Header = header
 	}
@@ -50,19 +50,19 @@ func HttpGet(ul string, header http.Header, params url.Values, tmout int64) (*ht
 		Transport: httpRoundtrip,
 	}
 
-	//发起请求
+	// Send the request.
 	return cli.Do(request)
 }
 
-// HttpPost http Post 请求
+// HttpPost sends an HTTP POST request.
 func HttpPost(ul string, header http.Header, data []byte, tmout int64) (*http.Response, error) {
-	// 实例化请求配置
+	// Initialize the request configuration.
 	request, err := http.NewRequest("POST", ul, bytes.NewReader(data))
 	if err != nil {
 		return nil, err
 	}
 
-	//请求头处理
+	// Process the request headers.
 	if header != nil {
 		request.Header = header
 	}
@@ -72,19 +72,19 @@ func HttpPost(ul string, header http.Header, data []byte, tmout int64) (*http.Re
 		Transport: httpRoundtrip,
 	}
 
-	//发起请求
+	// Send the request.
 	return cli.Do(request)
 }
 
-// HttpPut http put 请求
+// HttpPut sends an HTTP PUT request.
 func HttpPut(ul string, header http.Header, data []byte, tmout int64) (*http.Response, error) {
-	// 实例化请求配置
+	// Initialize the request configuration.
 	request, err := http.NewRequest("PUT", ul, bytes.NewReader(data))
 	if err != nil {
 		return nil, err
 	}
 
-	//请求头处理
+	// Process the request headers.
 	if header != nil {
 		request.Header = header
 	}
@@ -94,25 +94,25 @@ func HttpPut(ul string, header http.Header, data []byte, tmout int64) (*http.Res
 		Transport: httpRoundtrip,
 	}
 
-	//发起请求
+	// Send the request.
 	return cli.Do(request)
 }
 
-// HttpDelete http Delete 请求
+// HttpDelete sends an HTTP DELETE request.
 func HttpDelete(ul string, header http.Header, params url.Values, tmout int64) (*http.Response, error) {
-	// 参数处理
+	// Process the parameters.
 	query := ""
 	if params != nil {
 		query += "?" + params.Encode()
 	}
 
-	// 实例化请求配置
+	// Initialize the request configuration.
 	request, err := http.NewRequest("DELETE", ul+query, nil)
 	if err != nil {
 		return nil, err
 	}
 
-	//请求头处理
+	// Process the request headers.
 	if header != nil {
 		request.Header = header
 	}
@@ -122,6 +122,6 @@ func HttpDelete(ul string, header http.Header, params url.Values, tmout int64) (
 		Transport: httpRoundtrip,
 	}
 
-	//发起请求
+	// Send the request.
 	return cli.Do(request)
 }

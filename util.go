@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// GetInnerIp 获取内网IP
+// GetInnerIp gets the internal IP address.
 func GetInnerIp() string {
 	ips, err := net.InterfaceAddrs()
 	if err != nil {
@@ -23,7 +23,7 @@ func GetInnerIp() string {
 	return ""
 }
 
-// GetMs 获取毫秒时间戳
+// GetMs gets the timestamp in milliseconds.
 func GetMs() int64 {
 	return time.Now().UnixNano() / 1e6
 }

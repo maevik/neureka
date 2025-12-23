@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// AppAllResponse Eureka响应所有应用信息
+// AppAllResponse is the Eureka response containing information about all applications.
 type AppAllResponse struct {
 	Applications Applications `json:"applications"`
 }
@@ -20,18 +20,18 @@ type Applications struct {
 	Application     []EurekaAppInfo `json:"application"`
 }
 
-// AppResponse Eureka响应应用信息
+// AppResponse is the Eureka response containing application information.
 type AppResponse struct {
 	Application EurekaAppInfo `json:"application"`
 }
 
-// EurekaAppInfo 应用信息
+// EurekaAppInfo contains application information.
 type EurekaAppInfo struct {
 	Name     string              `json:"name"`
 	Instance []EurekaAppInstance `json:"instance"`
 }
 
-// EurekaAppInstance Eureka应用实例信息
+// EurekaAppInstance contains information about a Eureka application instance.
 type EurekaAppInstance struct {
 	InstanceId                    string                 `json:"instanceId"`
 	App                           string                 `json:"app"`
@@ -58,13 +58,13 @@ type EurekaAppInstance struct {
 	ActionType                    string                 `json:"actionType"`
 }
 
-// InstancePort 实例端口
+// InstancePort is the instance port.
 type InstancePort struct {
 	Enable string `json:"@enabled"`
 	Value  int    `json:"$"`
 }
 
-// InstanceSecurePort 实例安全端口
+// InstanceSecurePort is the instance's secure port.
 type InstanceSecurePort struct {
 	Enable string `json:"@enabled"`
 	Value  int    `json:"$"`
@@ -87,9 +87,9 @@ type LeaseInfo struct {
 	ServiceUpTimestamp    int64 `json:"serviceUpTimestamp"`
 }
 
-// NewEurekaAppInstance 实例化一个Eureka实例
+// NewEurekaAppInstance creates a Eureka instance.
 func NewEurekaAppInstance(cnf EurekaClientConfig) EurekaAppInstance {
-	// 毫秒时间戳
+	// Timestamp in milliseconds.
 	ms := GetMs()
 	s_ms := strconv.FormatInt(ms, 10)
 
@@ -100,7 +100,7 @@ func NewEurekaAppInstance(cnf EurekaClientConfig) EurekaAppInstance {
 		sporten = "true"
 	}
 
-	// 实例化eureka信息
+	// Initialize the Eureka instance information.
 	euk := EurekaAppInstance{
 		InstanceId:   cnf.Id(),
 		App:          cnf.AppName,
@@ -149,12 +149,12 @@ func NewEurekaAppInstance(cnf EurekaClientConfig) EurekaAppInstance {
 	return euk
 }
 
-// EurekaRegisterRequest Eureka注册请求结构
+// EurekaRegisterRequest represents a Eureka registration request.
 type EurekaRegisterRequest struct {
 	Instance EurekaAppInstance `json:"instance"`
 }
 
-// EurekaRegist 注册新的服务
+// EurekaRegist registers a new service.
 func EurekaRegist(ul string, auth string, e EurekaAppInstance) error {
 	req := EurekaRegisterRequest{
 		Instance: e,
@@ -182,7 +182,7 @@ func EurekaRegist(ul string, auth string, e EurekaAppInstance) error {
 	return nil
 }
 
-// EurekaHeartBeat 心跳续约
+// EurekaHeartBeat renews the registration with a heartbeat.
 func EurekaHeartBeat(ul, auth, name, id string) error {
 	ul = strings.TrimRight(ul, "/") + "/apps/" + name + "/" + id
 
@@ -201,7 +201,7 @@ func EurekaHeartBeat(ul, auth, name, id string) error {
 	return nil
 }
 
-// EurekaGetApp 拉取应用
+// EurekaGetApp fetches an application.
 func EurekaGetApp(ul, auth, name string) (AppResponse, error) {
 	ul = strings.TrimRight(ul, "/") + "/apps/" + name
 	header := http.Header{}
@@ -233,7 +233,7 @@ func EurekaGetApp(ul, auth, name string) (AppResponse, error) {
 	return app, nil
 }
 
-// EurekaGetAppAll 拉取所有应用
+// EurekaGetAppAll fetches all applications.
 func EurekaGetAppAll(ul, auth string) (AppAllResponse, error) {
 	ul = strings.TrimRight(ul, "/") + "/apps/"
 	header := http.Header{}
@@ -265,7 +265,7 @@ func EurekaGetAppAll(ul, auth string) (AppAllResponse, error) {
 	return appAll, nil
 }
 
-// EurekaDeleteApp 删除已注册的应用实例
+// EurekaDeleteApp deletes a registered application instance.
 func EurekaDeleteApp(ul, auth, name, id string) error {
 	ul = strings.TrimRight(ul, "/") + "/apps/" + name + "/" + id
 

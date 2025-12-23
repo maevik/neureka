@@ -4,31 +4,31 @@ import (
 	"strconv"
 )
 
-// EurekaClientConfig Eureka客户端配置项
+// EurekaClientConfig contains the Eureka client configuration options.
 type EurekaClientConfig struct {
-	EurekaName               string   // Eureka名称,用于区分多个eureka服务端,应全局唯一
-	EurekaServerAddress      string   // Eureka服务端接口地址
-	Authorization            string   // Http Auth授权信息
-	Apps                     []string // 需要的服务名列表
-	AppName                  string   // 本服务名称
-	InstanceDomain           string   // 本服务的域名地址 | 置空
-	InstanceIp               string   // 本服务的ip地址 | 置空
-	InstancePort             int      // 本服务的开放端口
-	InstanceHomePageUrl      string   // 本服务的主页地址
-	InstanceStatusUrl        string   // 本服务的状态检查地址
-	InstanceHealthCheckUrl   string   // 本服务的健康检查地址
-	RenewalIntervalInSecs    int64    // 本服务的心跳周期 单位秒
-	DurationInSecs           int64    // 本服务的心跳失约后,注册信息保留时长,超时删除注册信息 单位秒
-	AppRefreshSecs           int64    // 需要的应用列表里的应用服务信息刷新间隔 单位秒
-	DropOldInstanceWhenStart bool     // 是否在启动时注册前删除该应用旧的注册信息
+	EurekaName               string   // Globally unique name used to distinguish Eureka servers.
+	EurekaServerAddress      string   // Eureka server API address.
+	Authorization            string   // HTTP authentication information.
+	Apps                     []string // List of required service names.
+	AppName                  string   // Name of this service.
+	InstanceDomain           string   // Domain name of this service, or leave empty.
+	InstanceIp               string   // IP address of this service, or leave empty.
+	InstancePort             int      // Open port of this service.
+	InstanceHomePageUrl      string   // Home page URL of this service.
+	InstanceStatusUrl        string   // Status check URL of this service.
+	InstanceHealthCheckUrl   string   // Health check URL of this service.
+	RenewalIntervalInSecs    int64    // Heartbeat interval for this service, in seconds.
+	DurationInSecs           int64    // Time in seconds to retain the registration after a missed heartbeat before deleting it.
+	AppRefreshSecs           int64    // Refresh interval for service information in the required application list, in seconds.
+	DropOldInstanceWhenStart bool     // Whether to delete this application's old registration before registering at startup.
 }
 
-// Id 生成实例ID
+// Id generates the instance ID.
 func (e *EurekaClientConfig) Id() string {
 	return e.InstanceIp + ":" + e.AppName + ":" + strconv.Itoa(e.InstancePort)
 }
 
-// HostName 获取主机名称
+// HostName gets the hostname.
 func (e *EurekaClientConfig) HostName() string {
 	if len(e.InstanceDomain) == 0 {
 		e.InstanceDomain = e.InstanceIp
@@ -36,7 +36,7 @@ func (e *EurekaClientConfig) HostName() string {
 	return e.InstanceDomain
 }
 
-// RefreshLocalIp 刷新本地IP信息
+// RefreshLocalIp refreshes the local IP information.
 func (e *EurekaClientConfig) RefreshLocalIp() {
 	oip := e.InstanceIp
 	e.InstanceIp = GetInnerIp()
@@ -45,7 +45,7 @@ func (e *EurekaClientConfig) RefreshLocalIp() {
 	}
 }
 
-// NewEurekaConf 实例化一个eureka客户端配置
+// NewEurekaConf creates a Eureka client configuration.
 func NewEurekaConf(name string) EurekaClientConfig {
 	return EurekaClientConfig{
 		EurekaName:             name,

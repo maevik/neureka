@@ -8,21 +8,21 @@ import (
 )
 
 var (
-	// 并发控制
+	// Concurrency control.
 	ch = make(chan int, 10)
 )
 
-// StartBatch 批量启动
+// StartBatch starts the Eureka clients as a batch.
 func StartBatch(cnfs []EurekaClientConfig, debug bool) error {
 	for _, cnf := range cnfs {
 		eureka := NewEurekaAppInstance(cnf)
 
-		// 如果需要在启动时注册前去删除旧的注册信息则执行
+		// Delete the old registration before registering at startup if requested.
 		if cnf.DropOldInstanceWhenStart {
 			DropOldInstance(cnf)
 		}
 
-		// 注册新的应用
+		// Register the new application.
 		err := EurekaRegist(cnf.EurekaServerAddress, cnf.Authorization, eureka)
 		if err != nil {
 			if debug {
@@ -31,13 +31,13 @@ func StartBatch(cnfs []EurekaClientConfig, debug bool) error {
 			return err
 		}
 
-		// 启动心跳续约
+		// Start renewing the registration with heartbeats.
 		secs := cnf.RenewalIntervalInSecs
 		if secs > 10 {
 			secs -= 5
 		}
 
-		// 计算心跳续约失败后的重试次数
+		// Calculate the number of retries after a failed heartbeat renewal.
 		tims := cnf.RenewalIntervalInSecs / 2
 		if tims <= 0 {
 			tims = 1
@@ -52,22 +52,22 @@ func StartBatch(cnfs []EurekaClientConfig, debug bool) error {
 		}(cnf)
 	}
 
-	// 批量应用列表维护
+	// Maintain application lists in batches.
 	keepAppCacheBatch(cnfs, debug)
 
 	return nil
 }
 
-// Start 启动
+// Start starts the Eureka client.
 func Start(cnf EurekaClientConfig, debug bool) error {
 	eureka := NewEurekaAppInstance(cnf)
 
-	// 如果需要在启动时注册前去删除旧的注册信息则执行
+	// Delete the old registration before registering at startup if requested.
 	if cnf.DropOldInstanceWhenStart {
 		DropOldInstance(cnf)
 	}
 
-	// 注册新的应用
+	// Register the new application.
 	err := EurekaRegist(cnf.EurekaServerAddress, cnf.Authorization, eureka)
 	if err != nil {
 		if debug {
@@ -76,15 +76,15 @@ func Start(cnf EurekaClientConfig, debug bool) error {
 		return err
 	}
 
-	// 启动心跳续约
+	// Start renewing the registration with heartbeats.
 	secs := cnf.RenewalIntervalInSecs
 	if secs <= 0 {
-		secs = 10 // 如果未设置/无效，则默认为 10 秒
+		secs = 10 // Default to 10 seconds if unset or invalid.
 	} else if secs > 10 {
 		secs -= 5
 	}
 
-	// 计算心跳续约失败后的重试次数
+	// Calculate the number of retries after a failed heartbeat renewal.
 	tims := cnf.RenewalIntervalInSecs / 2
 	if tims <= 0 {
 		tims = 1
@@ -98,7 +98,7 @@ func Start(cnf EurekaClientConfig, debug bool) error {
 		}
 	}(cnf)
 
-	// 启动应用列表缓存表维护
+	// Start maintaining the application list cache.
 	go func(cf EurekaClientConfig) {
 		refreshSecs := cf.AppRefreshSecs
 		if refreshSecs <= 0 {
@@ -115,9 +115,9 @@ func Start(cnf EurekaClientConfig, debug bool) error {
 	return nil
 }
 
-// 仅维护应用列表而启动
+// StartForKeeper starts only application list maintenance.
 func StartForKeeper(cnf EurekaClientConfig, debug bool) {
-	// 启动应用列表缓存表维护
+	// Start maintaining the application list cache.
 	go func(cf EurekaClientConfig) {
 		t := time.NewTicker(time.Second * time.Duration(cnf.AppRefreshSecs))
 		for {
@@ -127,13 +127,13 @@ func StartForKeeper(cnf EurekaClientConfig, debug bool) {
 	}(cnf)
 }
 
-// 批量仅维护应用列表而启动
+// StartForKeeperBatch starts only application list maintenance for a batch.
 func StartForKeeperBatch(cnfs []EurekaClientConfig, debug bool) {
-	// 批量应用列表维护
+	// Maintain application lists in batches.
 	keepAppCacheBatch(cnfs, debug)
 }
 
-// delteOldApp 删除旧应用
+// DropOldInstance deletes old application instances.
 func DropOldInstance(cnf EurekaClientConfig) {
 	info, err := EurekaGetApp(cnf.EurekaServerAddress, cnf.Authorization, cnf.AppName)
 	if err != nil {
@@ -147,7 +147,7 @@ func DropOldInstance(cnf EurekaClientConfig) {
 	}
 }
 
-// KeepMeAlive 本服务保活
+// keepMeAlive keeps this service alive.
 func keepMeAlive(cnf EurekaClientConfig, tm int64) error {
 	for i := int64(0); i < tm; i++ {
 		err := EurekaHeartBeat(cnf.EurekaServerAddress, cnf.Authorization, cnf.AppName, cnf.Id())
@@ -156,16 +156,16 @@ func keepMeAlive(cnf EurekaClientConfig, tm int64) error {
 			return nil
 		}
 
-		// 续命失败,可能时网络问题,重试
+		// The heartbeat failed, possibly due to a network issue. Retry.
 		time.Sleep(time.Second * 2)
 	}
 
-	// 频繁注册失败,尝试无果,重新注册
+	// If repeated attempts fail, register again.
 	e := NewEurekaAppInstance(cnf)
 	return EurekaRegist(cnf.EurekaServerAddress, cnf.Authorization, e)
 }
 
-// keepAppCache 应用列表维护
+// keepAppCache maintains the application list.
 func keepAppCache(cnf EurekaClientConfig, debug bool) {
 	if len(cnf.Apps) > 0 {
 		for _, name := range cnf.Apps {
@@ -193,7 +193,7 @@ func keepAppCache(cnf EurekaClientConfig, debug bool) {
 	}
 }
 
-// keepAppCacheBatch 批量应用列表维护
+// keepAppCacheBatch maintains application lists in batches.
 func keepAppCacheBatch(cnfs []EurekaClientConfig, debug bool) {
 	waitGroup := sync.WaitGroup{}
 	for _, cnf := range cnfs {
